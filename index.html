@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="梅田中津トレ" />
+  <title>全身法メニュー＆記録｜AF梅田中津</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1c2842;
+      --border: #2a3a5e;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --compound: #8b5cf6;
+      --iso: #06b6d4;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      overscroll-behavior-y: none;
+    }
+
+    /* Z Fold6 カバー画面（スリム縦長・片手操作）最適化 */
+    .app-shell {
+      max-width: 420px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: env(safe-area-inset-top, 10px) 12px calc(76px + env(safe-area-inset-bottom, 10px));
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 2px 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #fff;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .header-badge {
+      font-size: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 999px;
+      color: var(--text-muted);
+    }
+
+    /* タブ切替（下部固定ナビ・親指操作用） */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 420px;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+      z-index: 50;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 2px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+
+    .nav-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .view {
+      display: none;
+    }
+    .view.active {
+      display: block;
+    }
+
+    /* カード・セクション */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* コントロール群 */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-2);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+
+    .toggle-label {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .toggle-main {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .toggle-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #334155;
+      border-radius: 999px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    /* 器具チップ */
+    .equip-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .mini-btn:active {
+      transform: scale(0.97);
+    }
+
+    .equip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .equip-chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.15s;
+      user-select: none;
+    }
+
+    .equip-chip.selected {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .equip-chip .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #475569;
+    }
+
+    .equip-chip.selected .dot {
+      background: var(--accent);
+    }
+
+    .primary-cta {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+      margin-top: 4px;
+    }
+
+    .primary-cta:active {
+      transform: scale(0.985);
+    }
+
+    /* 提案種目カード */
+    .slot-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .slot-card.completed {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), var(--surface));
+    }
+
+    .slot-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      gap: 6px;
+    }
+
+    .slot-cat {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: #cbd5e1;
+    }
+
+    .badge-type {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .badge-compound {
+      background: rgba(139, 92, 246, 0.2);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.4);
+    }
+
+    .badge-iso {
+      background: rgba(6, 182, 212, 0.18);
+      color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.4);
+    }
+
+    .ex-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      margin: 2px 0 4px;
+    }
+
+    .ex-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .meta-pill {
+      background: var(--bg);
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .last-record {
+      font-size: 11px;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 5px 8px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .slot-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .action-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #fff;
+      padding: 8px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .action-btn.detail {
+      border-color: rgba(59, 130, 246, 0.5);
+      color: #93c5fd;
+    }
+
+    .action-btn.swap {
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+    }
+
+    /* 記録入力エリア */
+    .log-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .input-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 7px;
+    }
+
+    .input-box label {
+      display: block;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .input-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .save-set-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #052e16;
+      border: none;
+      border-radius: 9px;
+      padding: 9px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .slot-card.completed .save-set-btn {
+      background: var(--surface-2);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .empty-slot-box {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px dashed var(--danger);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      color: #fca5a5;
+    }
+
+    /* モーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 420px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      padding: 16px 14px calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-close {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .anim-stage {
+      background: #090f1d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .anim-caption {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .guide-block {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .guide-block h4 {
+      margin: 0 0 6px;
+      font-size: 13px;
+    }
+
+    .guide-block.ok h4 { color: var(--accent); }
+    .guide-block.ng h4 { color: var(--warn); }
+
+    .guide-block ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12.5px;
+      color: #e2e8f0;
+    }
+
+    .guide-block li {
+      margin-bottom: 4px;
+    }
+
+    /* リスト・履歴・設定用 */
+    .list-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-field {
+      margin-bottom: 10px;
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .form-field input, .form-field select, .form-field textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: #fff;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 13px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #1e293b;
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 200;
+      transition: transform 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast">保存しました</div>
+
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <span class="brand-title">全身法トレーナー</span>
+        <span class="brand-sub">AF 梅田中津店 カスタム</span>
+      </div>
+      <div id="today-status" class="header-badge">本日 0種目完了</div>
+    </header>
+
+    <!-- VIEW 1: 今日のメニュー作成・実行 -->
+    <section id="view-workout" class="view active">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">1. 本日の条件・空き器具</div>
+          <div class="equip-actions">
+            <button type="button" class="mini-btn" id="btn-select-all">全選択</button>
+            <button type="button" class="mini-btn" id="btn-clear-all">全解除</button>
+          </div>
+        </div>
+
+        <div class="segmented" id="slot-count-seg">
+          <button type="button" class="seg-btn active" data-count="4">通常 4種目（脚/胸/背/肩腕体幹）</button>
+          <button type="button" class="seg-btn" data-count="3">時短 3種目（脚/胸/背）</button>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <span class="toggle-main">ベンチ確保優先モード</span>
+            <span class="toggle-desc">ダンベル＋ベンチ空き時、連続使用を優先</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="bench-priority-toggle" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:6px;">
+          今空いている器具をタップ（緑＝空きあり）
+        </div>
+        <div class="equip-grid" id="equip-grid"></div>
+
+        <div style="margin-top:12px;">
+          <button type="button" class="primary-cta" id="btn-generate">この空き状況でメニュー提案</button>
+        </div>
+      </div>
+
+      <div id="menu-output"></div>
+    </section>
+
+    <!-- VIEW 2: 種目マスタ・カスタム追加 -->
+    <section id="view-exercises" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">種目マスタ（全 <span id="ex-total-count">0</span> 種目）</div>
+          <button type="button" class="mini-btn" style="background:var(--primary); border-color:var(--primary);" id="btn-open-add-ex">＋ 種目追加</button>
+        </div>
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">
+          各行タップでフォーム詳細・SVGアニメ確認／編集ができます
+        </div>
+        <div id="master-ex-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: トレーニング履歴 -->
+    <section id="view-history" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">トレーニング記録履歴</div>
+          <span id="history-count" class="header-badge">0件</span>
+        </div>
+        <div id="history-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: バックアップ・設定 -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">データバックアップ（JSON）</div>
+        </div>
+        <p style="font-size:12px; color:var(--text-muted); margin-top:0;">
+          記録やカスタム種目は端末内に保存されます。機種変更やブラウザ削除に備えてJSONで保存できます。
+        </p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+          <button type="button" class="action-btn" id="btn-export-json">JSON書き出し</button>
+          <label class="action-btn" style="cursor:pointer;">
+            JSON読み込み
+            <input type="file" id="input-import-json" accept=".json" style="display:none;" />
+          </label>
+        </div>
+        <button type="button" class="action-btn" style="width:100%; border-color:var(--danger); color:#fca5a5;" id="btn-reset-default">
+          初期マスタ（22種目）に戻す
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Z Fold6 ホーム画面追加ガイド</div>
+        </div>
+        <ol style="font-size:12px; color:#cbd5e1; padding-left:18px; margin:0;">
+          <li>ChromeまたはSamsung InternetでこのURLを開く</li>
+          <li>右上のメニュー（︙ または ≡）をタップ</li>
+          <li>「ホーム画面に追加」→「インストール」を選択</li>
+          <li>以降、カバー画面から全画面アプリとして起動可能</li>
+        </ol>
+      </div>
+    </section>
+  </div>
+
+  <!-- 下部ナビゲーション -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-view="view-workout">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5h11M6.5 17.5h11M4 9v6M20 9v6M2 10.5v3M22 10.5v3M9 12h6"/></svg>
+      <span>メニュー</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="view-exercises">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+      <span>種目一覧</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="view-history">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span>履歴</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="view-settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+      <span>設定</span>
+    </button>
+  </nav>
+
+  <!-- 詳細・フォーム確認モーダル -->
+  <div id="detail-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <div id="modal-ex-cat" style="font-size:11px; color:var(--accent); font-weight:700;"></div>
+          <div id="modal-ex-title" style="font-size:17px; font-weight:800;"></div>
+        </div>
+        <button type="button" class="modal-close" id="btn-close-detail">×</button>
+      </div>
+
+      <div class="anim-stage" id="modal-anim-box"></div>
+
+      <div class="guide-block ok">
+        <h4>意識するポイント（効かせるコツ）</h4>
+        <ul id="modal-cues"></ul>
+      </div>
+
+      <div class="guide-block ng">
+        <h4>注意点（NGフォーム・ケガ防止）</h4>
+        <ul id="modal-cautions"></ul>
+      </div>
+
+      <button type="button" class="action-btn" style="width:100%;" id="btn-edit-from-detail">この種目を編集する</button>
+    </div>
+  </div>
+
+  <!-- 種目追加・編集モーダル -->
+  <div id="edit-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div id="edit-modal-title" style="font-size:16px; font-weight:800;">種目の追加・編集</div>
+        <button type="button" class="modal-close" id="btn-close-edit">×</button>
+      </div>
+      <form id="ex-form">
+        <input type="hidden" id="edit-ex-id" />
+        <div class="form-field">
+          <label>種目名</label>
+          <input type="text" id="edit-ex-name" required placeholder="例：ケーブルプレスダウン" />
+        </div>
+        <div class="form-field">
+          <label>部位枠</label>
+          <select id="edit-ex-cat">
+            <option value="legs">① 脚（下半身）</option>
+            <option value="chest">② 胸（プッシュ）</option>
+            <option value="back">③ 背中（プル）</option>
+            <option value="sub">④ 肩・腕・体幹</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>種目タイプ</label>
+          <select id="edit-ex-type">
+            <option value="compound">コンパウンド（多関節・優先）</option>
+            <option value="isolation">アイソレーション（単関節）</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>必要器具（複数選択可・いずれか空きで実施可）</label>
+          <div id="edit-equip-checkboxes" class="equip-grid"></div>
+        </div>
+        <div class="form-field">
+          <label>動作アニメーション型</label>
+          <select id="edit-ex-anim">
+            <option value="squat">スクワット軌道</option>
+            <option value="legpress">レッグプレス軌道</option>
+            <option value="legext">レッグエクステンション軌道</option>
+            <option value="legcurl">レッグカール軌道</option>
+            <option value="benchpress">ベンチプレス軌道</option>
+            <option value="inclinepress">インクラインプレス軌道</option>
+            <option value="fly">ペックフライ軌道</option>
+            <option value="pulldown">ラットプルダウン軌道</option>
+            <option value="row">ロウイング軌道</option>
+            <option value="shoulderpress">ショルダープレス軌道</option>
+            <option value="lateral">サイドレイズ軌道</option>
+            <option value="curl">アームカール軌道</option>
+            <option value="abs">アブドミナル屈曲軌道</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>意識するポイント（1行につき1項目）</label>
+          <textarea id="edit-ex-cues" rows="3"></textarea>
+        </div>
+        <div class="form-field">
+          <label>注意点・NGフォーム（1行につき1項目）</label>
+          <textarea id="edit-ex-cautions" rows="3"></textarea>
+        </div>
+        <button type="submit" class="primary-cta">保存する</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. PWA用アイコン動的生成（外部画像ファイル不要でインストール対応）
+    // =========================================================
+    (function setupDynamicIcon() {
+      const c = document.createElement('canvas');
+      c.width = 192; c.height = 192;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, 192, 192);
+      ctx.fillStyle = '#3b82f6';
+      ctx.beginPath();
+      ctx.roundRect(16, 16, 160, 160, 36);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 54px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('全身', 96, 80);
+      ctx.font = 'bold 26px sans-serif';
+      ctx.fillStyle = '#dbeafe';
+      ctx.fillText('梅田中津', 96, 134);
+      const link = document.createElement('link');
+      link.rel = 'apple-touch-icon';
+      link.href = c.toDataURL('image/png');
+      document.head.appendChild(link);
+    })();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // =========================================================
+    // 2. 梅田中津店 初期器具（15種）＆ 初期種目（22種）
+    // =========================================================
+    const EQUIPMENTS = [
+      { id: 'power_rack', name: 'パワーラック', group: 'rack' },
+      { id: 'half_rack', name: 'ハーフラック', group: 'rack' },
+      { id: 'super_smith', name: 'スーパースミス', group: 'smith' },
+      { id: 'db_bench', name: 'ダンベル＋ベンチ', group: 'db_bench' },
+      { id: 'standing_curl', name: 'スタンディングアームカール', group: 'curl_m' },
+      { id: 'leg_press_45', name: '45°レッグプレス', group: 'leg_m' },
+      { id: 'hack_squat', name: 'ハックスクワット', group: 'leg_m' },
+      { id: 'leg_ext', name: 'レッグエクステンション', group: 'leg_iso' },
+      { id: 'prone_curl', name: 'プローンレッグカール', group: 'leg_iso' },
+      { id: 'glute_trainer', name: 'グルートトレーナー', group: 'glute' },
+      { id: 'multi_press', name: 'マルチプレス', group: 'press_m' },
+      { id: 'pec_fly', name: 'ペックフライ／リアデルトイド', group: 'fly_m' },
+      { id: 'lat_row_sys', name: 'ラットプル／シーテッドロウ系', group: 'back_m' },
+      { id: 'lateral_m', name: 'ラテラルレイズ', group: 'lat_m' },
+      { id: 'abdominal', name: 'アブドミナル', group: 'abs_m' }
+    ];
+
+    const CATEGORY_META = {
+      legs:  { label: '① 脚（下半身）', order: 1 },
+      chest: { label: '② 胸（プッシュ）', order: 2 },
+      back:  { label: '③ 背中（プル）', order: 3 },
+      sub:   { label: '④ 肩・腕・体幹', order: 4 }
+    };
+
+    const DEFAULT_EXERCISES = [
+      // ① 脚
+      {
+        id: 'ex_bb_squat', name: 'バーベルスクワット', category: 'legs', type: 'compound',
+        equipments: ['power_rack', 'half_rack'], anim: 'squat',
+        cues: ['足裏全体（母指球・小指球・踵の3点）で床を均等に押す', '息を吸って腹圧を固めてから股関節と膝を同時に曲げる', 'ボトムから切り返す際は胸を張ったまま真上に立ち上がる'],
+        cautions: ['膝が内側（ニーイン）に入らないようつま先と同じ向きへ出す', '腰が丸まる（バットウィンク）深さまで無理にしゃがみすぎない', '必ずセーフティバーを適切な高さにセットする']
+      },
+      {
+        id: 'ex_smith_squat', name: 'スミススクワット', category: 'legs', type: 'compound',
+        equipments: ['super_smith'], anim: 'squat',
+        cues: ['バーの軌道が固定されているため、やや前方に足を置いて垂直にしゃがむ', '大腿四頭筋と殿筋に常に負荷が乗るようトップで膝をロックし切らない', '腹圧を抜かず一定のテンポでコントロールして下ろす'],
+        cautions: ['足を真下に置きすぎて腰が反ったり膝が前に出すぎたりしない', 'フックの掛け外し時は手首を確実に返してロックを確認する']
+      },
+      {
+        id: 'ex_leg_press', name: '45°レッグプレス', category: 'legs', type: 'compound',
+        equipments: ['leg_press_45'], anim: 'legpress',
+        cues: ['お尻と腰をシートの奥にしっかり押し付けたまま動作する', '踵〜足裏全体でプレートを押し出し、下ろす局面で丁寧に対抗する', '足幅は肩幅程度、つま先はわずかに外向きにセットする'],
+        cautions: ['ボトムでお尻がシートから浮くほど深く下ろしすぎない（腰椎保護）', 'トップで膝を完全に伸ばし切って関節で重さを受け止めない', 'ストッパーの解除・再ロックを必ず確認する']
+      },
+      {
+        id: 'ex_hack_squat', name: 'ハックスクワット', category: 'legs', type: 'compound',
+        equipments: ['hack_squat'], anim: 'legpress',
+        cues: ['背中と後頭部をバックパッドにぴったり密着させる', '大腿四頭筋のストレッチを感じながら深くコントロールして下ろす', '切り返しは足裏全体でフットプレートを強く踏み込む'],
+        cautions: ['ボトムで腰・骨盤がパッドから離れないようにする', '膝を内側に絞らず、つま先の方向へまっすぐ曲げる']
+      },
+      {
+        id: 'ex_leg_ext', name: 'レッグエクステンション', category: 'legs', type: 'isolation',
+        equipments: ['leg_ext'], anim: 'legext',
+        cues: ['膝関節の回転軸とマシンの回転軸を横から見て一致させる', 'トップで1秒静止し、大腿四頭筋を強く収縮させる', '下ろすときはウェイトがぶつかる手前で切り返す'],
+        cautions: ['反動を使って勢いよく蹴り上げない', '足首パッドがすねの真ん中や足の甲に当たりすぎない位置に調整する']
+      },
+      {
+        id: 'ex_prone_curl', name: 'プローンレッグカール', category: 'legs', type: 'isolation',
+        equipments: ['prone_curl'], anim: 'legcurl',
+        cues: ['骨盤（恥骨付近）をベンチに押し付け、お尻が浮かないよう固定する', 'ハムストリングスの収縮を意識して踵をお尻に近づける', 'ネガティブ（戻す動き）を2〜3秒かけてゆっくり行う'],
+        cautions: ['巻き上げる際に腰を反らせてお尻を突き上げない', '膝がベンチの端から少し出る位置に調整し、膝蓋骨を圧迫しない']
+      },
+
+      // ② 胸
+      {
+        id: 'ex_bb_bench', name: 'バーベルベンチプレス', category: 'chest', type: 'compound',
+        equipments: ['power_rack', 'half_rack'], anim: 'benchpress',
+        cues: ['肩甲骨を寄せて下げ（下制・内転）、胸椎の自然なアーチを作る', 'バーはみぞおち〜乳頭ラインへ下ろし、前腕が床と垂直になる位置で受ける', '足裏で床を踏みしめ、上半身のブリッジを崩さず押し上げる'],
+        cautions: ['肩がすくんだ状態で押し上げない（肩関節インピンジメント防止）', '手首を寝かせすぎず、前腕の骨の上にバーを乗せる', 'セーフティバーを胸の高さより少し下に必ず設定する']
+      },
+      {
+        id: 'ex_smith_incline', name: 'スミスインクラインプレス', category: 'chest', type: 'compound',
+        equipments: ['super_smith'], anim: 'inclinepress',
+        cues: ['ベンチ角度は30°〜45°に設定し、鎖骨の少し下へバーを下ろす', '大胸筋上部のストレッチを感じながら肘をやや内向きに下ろす', '肩甲骨をシートに押し付けたまま真上へ押し切る'],
+        cautions: ['ベンチ角度を60°以上に立てすぎると肩（三角筋前部）メインになる', 'ボトムで肩が前に巻き込まないよう胸を張り続ける']
+      },
+      {
+        id: 'ex_db_bench', name: 'ダンベルベンチプレス', category: 'chest', type: 'compound',
+        equipments: ['db_bench'], anim: 'benchpress',
+        cues: ['肩甲骨を寄せて下げ、大胸筋の可動域を広く使って深く下ろす', 'トップでダンベル同士を軽く近づける（ぶつけない）軌道で収縮させる', '脇を開きすぎず、体幹に対して60°〜70°程度の角度を保つ'],
+        cautions: ['ボトムで肘を下げすぎて肩の前面に強い痛みを出さない', 'セット終了時は膝にダンベルを乗せて起き上がり、床に放り投げない']
+      },
+      {
+        id: 'ex_incline_db_press', name: 'インクラインダンベルプレス', category: 'chest', type: 'compound',
+        equipments: ['db_bench'], anim: 'inclinepress',
+        cues: ['ベンチを30°程度に起こし、大胸筋上部に負荷が乗る位置へ下ろす', 'ダンベルの軌道が顔側や腹側に流れず、重力の真上へ押し上げる', '胸を張ったまま肩がすくまないようにコントロールする'],
+        cautions: ['腰を過剰に反らせてフラットベンチのような角度にしない', '脇を90°に開ききって肩関節へ負担をかけない']
+      },
+      {
+        id: 'ex_multi_press', name: 'マルチプレス（胸設定）', category: 'chest', type: 'compound',
+        equipments: ['multi_press'], anim: 'benchpress',
+        cues: ['グリップが胸の中部〜下部の高さに来るようシート高を調整する', '背中と後頭部をパッドにつけ、肩甲骨を寄せてから押し出す', '戻すときにウェイトが着地する直前で止め、負荷を逃がさない'],
+        cautions: ['シートが低すぎてグリップが肩の高さになり、肩がすくまないようにする', '押し切った際に肘をロックし切らない']
+      },
+      {
+        id: 'ex_pec_fly', name: 'ペックフライ', category: 'chest', type: 'isolation',
+        equipments: ['pec_fly'], anim: 'fly',
+        cues: ['グリップが胸の高さに来るようシートを調整し、肘は軽く曲げたまま固定', '大きな木を抱えるイメージで、大胸筋の内側までしっかり絞り込む', '戻すときは大胸筋が気持ちよく伸びる範囲でゆっくり開く'],
+        cautions: ['腕を後ろへ開きすぎて肩の前面を痛めない（体側ラインまでが目安）', '肩がすくんで僧帽筋に力が入らないよう肩を落として構える']
+      },
+
+      // ③ 背中
+      {
+        id: 'ex_lat_pulldown', name: 'ラットプルダウン', category: 'back', type: 'compound',
+        equipments: ['lat_row_sys'], anim: 'pulldown',
+        cues: ['太ももパッドで下半身を固定し、胸を軽く上に向けて構える', '肩甲骨を下げてから肘を脇腹へ引きつける軌道で鎖骨付近へ下ろす', '小指・薬指側でバーを握り、腕ではなく広背筋で引く意識を持つ'],
+        cautions: ['上体を後ろに倒しすぎてロウイング動作にならないようにする', 'バーを首の後ろ（ビハインドネック）へ下ろさない']
+      },
+      {
+        id: 'ex_seated_row', name: 'シーテッドロウ', category: 'back', type: 'compound',
+        equipments: ['lat_row_sys'], anim: 'row',
+        cues: ['骨盤を立てて背筋を伸ばし、みぞおち〜おへそ付近へグリップを引く', '引き切る瞬間に肩甲骨を中央へ寄せて背中の中部・下部を収縮させる', '戻すときは肩甲骨が外へ広がるストレッチを感じながらコントロールする'],
+        cautions: ['背中を丸めた猫背姿勢のまま引かない', '上体を大きく前後に揺する反動を使わない']
+      },
+      {
+        id: 'ex_dy_row', name: 'D.Y.ロウ / アイソロウ', category: 'back', type: 'compound',
+        equipments: ['lat_row_sys'], anim: 'row',
+        cues: ['胸パッドに上体を安定させ、肘を体側後方へ真っ直ぐ引き込む', '広背筋下部〜大円筋の収縮をフィニッシュで1秒キープする', '左右の軌道が独立しているため、左右均等にフルレンジで動かす'],
+        cautions: ['引くときに肩が前へ巻き込んだりすくんだりしない', '勢いで引いてしまい戻りを一瞬で抜かない']
+      },
+      {
+        id: 'ex_one_hand_row', name: 'ワンハンドダンベルロウ', category: 'back', type: 'compound',
+        equipments: ['db_bench'], anim: 'row',
+        cues: ['ベンチに片手・片膝をつき、背骨を床とほぼ平行・フラットに保つ', 'ダンベルを肩の真下から「腰骨（ポケット）方向」へ弧を描くように引く', 'ボトムで広背筋をしっかり伸ばし、切り返しで肘から引き上げる'],
+        cautions: ['腰が丸まったり、上体を大きく捻って反動で振り上げたりしない', '視線を上げすぎて首を反らせず、斜め前方の床を見る']
+      },
+
+      // ④ 肩・腕・体幹
+      {
+        id: 'ex_db_shoulder', name: 'ダンベルショルダープレス', category: 'sub', type: 'compound',
+        equipments: ['db_bench'], anim: 'shoulderpress',
+        cues: ['ベンチ背もたれを75°〜85°に立て、腰が反りすぎないよう腹圧を入れる', '肘がダンベルの真下に来る位置を保ち、耳の横から頭上へ押し上げる', 'トップでダンベルを近づけつつ、肩をすくめずに三角筋で支える'],
+        cautions: ['腰を大きく反らせて胸のプレスのような軌道に逃げない', 'ボトムで肘を下げすぎて肩関節に違和感を出さない']
+      },
+      {
+        id: 'ex_lateral_machine', name: 'ラテラルレイズ（マシン）', category: 'sub', type: 'isolation',
+        equipments: ['lateral_m'], anim: 'lateral',
+        cues: ['肩関節の回転軸とマシンの軸が合う高さにシートを調整する', '肘の外側を真横へ押し上げる意識で、肩の高さまで上げる', '僧帽筋を使わないよう、首を長く保ち肩を落としたまま動作する'],
+        cautions: ['肩がすくんで首が短くなるフォームにならない', '勢いで跳ね上げて一瞬で下ろさない']
+      },
+      {
+        id: 'ex_db_side_raise', name: 'ダンベルサイドレイズ', category: 'sub', type: 'isolation',
+        equipments: ['db_bench'], anim: 'lateral',
+        cues: ['上体をわずかに前傾させ、ダンベルを斜め前（スキャプラプレーン）へ上げる', '手首ではなく「肘を遠くへ放り出す」イメージで肩の高さまで挙上', '下ろすときに重力を感じながらゆっくり戻し、下端で力を抜かない'],
+        cautions: ['重すぎる重量で体を揺すり、僧帽筋上部だけで引き上げない', '肩より高く上げすぎてインピンジメントを起こさない']
+      },
+      {
+        id: 'ex_standing_curl_m', name: 'スタンディングアームカール', category: 'sub', type: 'isolation',
+        equipments: ['standing_curl'], anim: 'curl',
+        cues: ['上腕（肘の位置）を体側に固定し、前腕だけを巻き上げる', 'トップで上腕二頭筋を強く絞り込み、下ろす局面もコントロールする', '手首を真っ直ぐ保ち、前腕に力が逃げないようにする'],
+        cautions: ['肘が前後に大きく動いて肩の反動を使わない', '腰を反らせて体を後ろに倒しながら巻き上げない']
+      },
+      {
+        id: 'ex_db_curl', name: 'ダンベルアームカール', category: 'sub', type: 'isolation',
+        equipments: ['db_bench'], anim: 'curl',
+        cues: ['脇を軽く締めて肘の位置を固定し、小指側をやや高く意識して巻き上げる', 'トップでしっかり収縮させ、下ろすときは肘が伸び切る手前まで丁寧に伸ばす', '左右交互（オルタネイト）または同時で反動を使わず行う'],
+        cautions: ['上体を前後に揺らしてチーティングばかりにならない', '肩が前に出て僧帽筋・三角筋前部で持ち上げない']
+      },
+      {
+        id: 'ex_abdominal', name: 'アブドミナル', category: 'sub', type: 'isolation',
+        equipments: ['abdominal'], anim: 'abs',
+        cues: ['股関節から折るのではなく、「みぞおちをおへそに近づける」ように背骨を丸める', '息を吐き切りながら屈曲し、腹直筋の収縮をトップでキープする', '戻すときも腹筋の緊張を保ったままゆっくり元の位置へ'],
+        cautions: ['腕の力だけでバーを引っ張り下ろさない', '腰を反らせながら勢いよくウェイトを戻さない']
+      }
+    ];
+
+    // =========================================================
+    // 3. 動作アバター（SVGアニメーション生成）
+    // =========================================================
+    function renderExerciseSVG(animType) {
+      const commonHead = `<circle cx="110" cy="40" r="10" fill="#38bdf8"/>`;
+      const style = `
+        <style>
+          @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(22px)} }
+          @keyframes pressUp { 0%,100%{transform:translateY(18px)} 50%{transform:translateY(-8px)} }
+          @keyframes legPush { 0%,100%{transform:translate(0,0)} 50%{transform:translate(24px,-16px)} }
+          @keyframes swingExt { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(-70deg)} }
+          @keyframes swingCurl { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(75deg)} }
+          @keyframes rowPull { 0%,100%{transform:translateX(20px)} 50%{transform:translateX(-10px)} }
+          @keyframes pullDown { 0%,100%{transform:translateY(-14px)} 50%{transform:translateY(16px)} }
+          @keyframes latRaise { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(-72deg)} }
+          @keyframes curlArm { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(-105deg)} }
+          @keyframes crunch { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(28deg)} }
+          @keyframes flyIn { 0%,100%{transform:scaleX(1)} 50%{transform:scaleX(0.35)} }
+        </style>
+      `;
+
+      const map = {
+        squat: `${style}
+          <line x1="30" y1="130" x2="190" y2="130" stroke="#334155" stroke-width="3"/>
+          <g style="animation:bob 2.2s ease-in-out infinite">
+            <circle cx="110" cy="36" r="10" fill="#38bdf8"/>
+            <line x1="65" y1="48" x2="155" y2="48" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+            <rect x="60" y="40" width="6" height="16" fill="#94a3b8"/>
+            <rect x="154" y="40" width="6" height="16" fill="#94a3b8"/>
+            <line x1="110" y1="46" x2="110" y2="85" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/>
+            <polyline points="110,85 92,106 110,128" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>`,
+        legpress: `${style}
+          <polyline points="45,75 65,115 110,115" fill="none" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="55" cy="62" r="9" fill="#38bdf8"/>
+          <g style="animation:legPush 2.2s ease-in-out infinite">
+            <polyline points="72,110 102,92 128,74" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="122" y1="56" x2="142" y2="86" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+          </g>`,
+        legext: `${style}
+          <polyline points="65,50 65,95 105,95" fill="none" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="65" cy="36" r="9" fill="#38bdf8"/>
+          <g style="transform-origin:105px 95px; animation:swingExt 2.2s ease-in-out infinite">
+            <line x1="105" y1="95" x2="105" y2="132" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="105" cy="130" r="5" fill="#f59e0b"/>
+          </g>`,
+        legcurl: `${style}
+          <line x1="40" y1="95" x2="155" y2="95" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="52" cy="82" r="9" fill="#38bdf8"/>
+          <line x1="62" y1="88" x2="115" y2="88" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/>
+          <g style="transform-origin:115px 88px; animation:swingCurl 2.2s ease-in-out infinite">
+            <line x1="115" y1="88" x2="155" y2="88" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="152" cy="88" r="5" fill="#f59e0b"/>
+          </g>`,
+        benchpress: `${style}
+          <line x1="45" y1="108" x2="165" y2="108" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="62" cy="95" r="9" fill="#38bdf8"/>
+          <line x1="72" y1="98" x2="135" y2="98" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/>
+          <g style="animation:pressUp 2s ease-in-out infinite">
+            <line x1="98" y1="98" x2="98" y2="62" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+            <line x1="72" y1="62" x2="124" y2="62" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+          </g>`,
+        inclinepress: `${style}
+          <polyline points="55,62 95,112 155,112" fill="none" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="64" cy="48" r="9" fill="#38bdf8"/>
+          <line x1="70" y1="58" x2="96" y2="96" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/>
+          <g style="animation:pressUp 2s ease-in-out infinite">
+            <line x1="82" y1="74" x2="92" y2="38" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="92" cy="36" r="6" fill="#f59e0b"/>
+          </g>`,
+        fly: `${style}
+          <circle cx="110" cy="42" r="10" fill="#38bdf8"/>
+          <line x1="110" y1="54" x2="110" y2="105" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/>
+          <g style="transform-origin:110px 68px; animation:flyIn 2.2s ease-in-out infinite">
+            <path d="M55,68 Q82,56 110,68 Q138,56 165,68" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="55" cy="68" r="5" fill="#f59e0b"/>
+            <circle cx="165" cy="68" r="5" fill="#f59e0b"/>
+          </g>`,
+        pulldown: `${style}
+          <circle cx="110" cy="56" r="9" fill="#38bdf8"/>
+          <line x1="110" y1="67" x2="110" y2="115" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/>
+          <g style="animation:pullDown 2.2s ease-in-out infinite">
+            <line x1="65" y1="34" x2="155" y2="34" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+            <polyline points="72,34 86,66 110,74 134,66 148,34" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>`,
+        row: `${style}
+          <circle cx="75" cy="52" r="9" fill="#38bdf8"/>
+          <line x1="75" y1="63" x2="75" y2="112" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/>
+          <line x1="75" y1="112" x2="135" y2="112" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+          <g style="animation:rowPull 2.2s ease-in-out infinite">
+            <line x1="75" y1="76" x2="124" y2="76" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="126" cy="76" r="6" fill="#f59e0b"/>
+          </g>`,
+        shoulderpress: `${style}
+          <circle cx="110" cy="58" r="9" fill="#38bdf8"/>
+          <line x1="110" y1="69" x2="110" y2="118" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/>
+          <g style="animation:pressUp 2s ease-in-out infinite">
+            <polyline points="82,42 82,72 138,72 138,42" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="82" cy="39" r="6" fill="#f59e0b"/>
+            <circle cx="138" cy="39" r="6" fill="#f59e0b"/>
+          </g>`,
+        lateral: `${style}
+          <circle cx="110" cy="44" r="10" fill="#38bdf8"/>
+          <line x1="110" y1="56" x2="110" y2="118" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/>
+          <g style="transform-origin:110px 64px; animation:latRaise 2.2s ease-in-out infinite">
+            <line x1="110" y1="64" x2="110" y2="106" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="110" cy="108" r="5" fill="#f59e0b"/>
+          </g>`,
+        curl: `${style}
+          <circle cx="95" cy="42" r="10" fill="#38bdf8"/>
+          <line x1="95" y1="54" x2="95" y2="118" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/>
+          <line x1="95" y1="64" x2="95" y2="90" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+          <g style="transform-origin:95px 90px; animation:curlArm 2.1s ease-in-out infinite">
+            <line x1="95" y1="90" x2="132" y2="90" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="134" cy="90" r="6" fill="#f59e0b"/>
+          </g>`,
+        abs: `${style}
+          <polyline points="65,112 105,112 128,84" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
+          <g style="transform-origin:95px 108px; animation:crunch 2.2s ease-in-out infinite">
+            <line x1="95" y1="108" x2="72" y2="62" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="67" cy="50" r="9" fill="#38bdf8"/>
+          </g>`
+      };
+
+      return `
+        <svg width="220" height="145" viewBox="0 0 220 145" xmlns="http://www.w3.org/2000/svg">
+          ${map[animType] || map.squat}
+        </svg>
+        <div class="anim-caption">青：頭部 ／ 緑：主働部位の軌道 ／ 橙：負荷ポイント</div>
+      `;
+    }
+
+    // =========================================================
+    // 4. 状態管理（LocalStorage）
+    // =========================================================
+    const STORAGE_KEY = 'af_umeda_nakatsu_workout_v1';
+
+    let state = {
+      exercises: JSON.parse(JSON.stringify(DEFAULT_EXERCISES)),
+      availableEquipments: EQUIPMENTS.map(e => e.id),
+      slotCount: 4,
+      benchPriority: true,
+      currentMenu: [], // [{ category, exerciseId, completed }]
+      logs: []         // [{ id, date, exerciseId, exerciseName, weight, reps, sets }]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+          if (!state.exercises || state.exercises.length === 0) {
+            state.exercises = JSON.parse(JSON.stringify(DEFAULT_EXERCISES));
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateHeaderStatus();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1800);
+    }
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function updateHeaderStatus() {
+      const today = getTodayStr();
+      const doneToday = state.logs.filter(l => l.date === today).length;
+      document.getElementById('today-status').textContent = `本日 ${doneToday}種目完了`;
+    }
+
+    // =========================================================
+    // 5. メニュー選定ロジック
+    // =========================================================
+    function getLastLogForExercise(exId) {
+      for (let i = state.logs.length - 1; i >= 0; i--) {
+        if (state.logs[i].exerciseId === exId) return state.logs[i];
+      }
+      return null;
+    }
+
+    function getDaysSinceLastDone(exId) {
+      const last = getLastLogForExercise(exId);
+      if (!last) return 9999; // 未実施は最優先
+      const diff = (new Date(getTodayStr()) - new Date(last.date)) / (1000 * 60 * 60 * 24);
+      return Math.max(0, Math.floor(diff));
+    }
+
+    function getPreviousSessionEquipments() {
+      if (state.logs.length === 0) return new Set();
+      const lastDate = state.logs[state.logs.length - 1].date;
+      const set = new Set();
+      state.logs.filter(l => l.date === lastDate).forEach(l => {
+        const ex = state.exercises.find(e => e.id === l.exerciseId);
+        if (ex) ex.equipments.forEach(eq => set.add(eq));
+      });
+      return set;
+    }
+
+    function pickBestExerciseForCategory(cat, usedTodayEquipments, excludeIds = []) {
+      const availSet = new Set(state.availableEquipments);
+      const prevEquipSet = getPreviousSessionEquipments();
+      const benchAvailable = availSet.has('db_bench');
+
+      const candidates = state.exercises.filter(ex =>
+        ex.category === cat &&
+        !excludeIds.includes(ex.id) &&
+        ex.equipments.some(eq => availSet.has(eq))
+      );
+
+      if (candidates.length === 0) return null;
+
+      // コンパウンドが1つでもあればコンパウンドを優先母集団にする
+      const compounds = candidates.filter(c => c.type === 'compound');
+      const pool = compounds.length > 0 ? compounds : candidates;
+
+      const scored = pool.map(ex => {
+        let score = 0;
+        // 1. 最長未実施優先（最大+1000）
+        const days = getDaysSinceLastDone(ex.id);
+        score += Math.min(days, 100) * 10;
+
+        const usesDbBench = ex.equipments.includes('db_bench');
+        const sharesTodayEquip = ex.equipments.some(eq => usedTodayEquipments.has(eq));
+        const sharesPrevEquip = ex.equipments.some(eq => prevEquipSet.has(eq));
+
+        // 2. ベンチ確保オプション処理
+        if (state.benchPriority && benchAvailable && usesDbBench) {
+          // ベンチが空いているなら連続使用ペナルティを解除しボーナス付与
+          score += 180;
+        } else {
+          // 通常時：同日器具被り回避・前回器具被り回避
+          if (sharesTodayEquip) score -= 220;
+          if (sharesPrevEquip) score -= 90;
+        }
+
+        // 同点時の微細なランダム性
+        score += Math.random() * 5;
+        return { ex, score };
+      });
+
+      scored.sort((a, b) => b.score - a.score);
+      return scored[0].ex;
+    }
+
+    function generateWorkoutMenu() {
+      const categories = state.slotCount === 3
+        ? ['legs', 'chest', 'back']
+        : ['legs', 'chest', 'back', 'sub'];
+
+      const usedTodayEquipments = new Set();
+      const newMenu = [];
+
+      categories.forEach(cat => {
+        const picked = pickBestExerciseForCategory(cat, usedTodayEquipments, []);
+        if (picked) {
+          picked.equipments.forEach(eq => {
+            if (state.availableEquipments.includes(eq)) usedTodayEquipments.add(eq);
+          });
+          newMenu.push({ category: cat, exerciseId: picked.id, completed: false });
+        } else {
+          newMenu.push({ category: cat, exerciseId: null, completed: false });
+        }
+      });
+
+      state.currentMenu = newMenu;
+      saveState();
+      renderWorkoutMenu();
+      showToast('空き状況からメニューを作成しました');
+    }
+
+    function swapSlotExercise(slotIndex) {
+      const slot = state.currentMenu[slotIndex];
+      if (!slot) return;
+
+      const usedTodayEquipments = new Set();
+      state.currentMenu.forEach((s, idx) => {
+        if (idx !== slotIndex && s.exerciseId) {
+          const ex = state.exercises.find(e => e.id === s.exerciseId);
+          if (ex) ex.equipments.forEach(eq => usedTodayEquipments.add(eq));
+        }
+      });
+
+      const excludeIds = slot.exerciseId ? [slot.exerciseId] : [];
+      const alt = pickBestExerciseForCategory(slot.category, usedTodayEquipments, excludeIds);
+
+      if (!alt) {
+        showToast('この枠の別候補（空き器具）がありません');
+        return;
+      }
+
+      state.currentMenu[slotIndex] = {
+        category: slot.category,
+        exerciseId: alt.id,
+        completed: false
+      };
+      saveState();
+      renderWorkoutMenu();
+      showToast(`「${alt.name}」に入れ替えました`);
+    }
+
+    // =========================================================
+    // 6. UI描画
+    // =========================================================
+    function renderEquipGrid() {
+      const grid = document.getElementById('equip-grid');
+      const availSet = new Set(state.availableEquipments);
+      grid.innerHTML = EQUIPMENTS.map(eq => {
+        const selected = availSet.has(eq.id) ? 'selected' : '';
+        return `
+          <div class="equip-chip ${selected}" data-eq="${eq.id}">
+            <span class="dot"></span>
+            <span>${eq.name}</span>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.equip-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const id = chip.dataset.eq;
+          const set = new Set(state.availableEquipments);
+          if (set.has(id)) set.delete(id);
+          else set.add(id);
+          state.availableEquipments = Array.from(set);
+          saveState();
+          renderEquipGrid();
+        });
+      });
+    }
+
+    function getEquipNames(eqIds) {
+      return eqIds.map(id => {
+        const found = EQUIPMENTS.find(e => e.id === id);
+        return found ? found.name : id;
+      }).join(' / ');
+    }
+
+    function renderWorkoutMenu() {
+      const container = document.getElementById('menu-output');
+      if (!state.currentMenu || state.currentMenu.length === 0) {
+        container.innerHTML = `
+          <div class="card" style="text-align:center; color:var(--text-muted); padding:20px 12px;">
+            上の「この空き状況でメニュー提案」を押すと、今日の全身法メニューが表示されます。
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.currentMenu.map((slot, idx) => {
+        const catLabel = CATEGORY_META[slot.category]?.label || slot.category;
+        if (!slot.exerciseId) {
+          return `
+            <div class="slot-card">
+              <div class="slot-top">
+                <span class="slot-cat">${catLabel}</span>
+              </div>
+              <div class="empty-slot-box">
+                現在選択中の「空き器具」で実施できる種目がありません。器具を追加選択するか、空き待ち後に再提案してください。
+              </div>
+            </div>
+          `;
+        }
+
+        const ex = state.exercises.find(e => e.id === slot.exerciseId);
+        if (!ex) return '';
+
+        const last = getLastLogForExercise(ex.id);
+        const days = getDaysSinceLastDone(ex.id);
+        const daysText = days === 9999 ? '未実施' : (days === 0 ? '本日実施' : `${days}日ぶり`);
+        const lastText = last
+          ? `前回 (${last.date}): ${last.weight}kg × ${last.reps}回 × ${last.sets}セット`
+          : '前回記録なし（初回チャレンジ）';
+
+        const typeBadge = ex.type === 'compound'
+          ? '<span class="badge-type badge-compound">コンパウンド</span>'
+          : '<span class="badge-type badge-iso">アイソレーション</span>';
+
+        return `
+          <div class="slot-card ${slot.completed ? 'completed' : ''}">
+            <div class="slot-top">
+              <span class="slot-cat">${catLabel}</span>
+              ${typeBadge}
+            </div>
+            <div class="ex-name">${ex.name}</div>
+            <div class="ex-meta">
+              <span class="meta-pill">器具: ${getEquipNames(ex.equipments)}</span>
+              <span class="meta-pill">間隔: ${daysText}</span>
+            </div>
+            <div class="last-record">${lastText}</div>
+
+            <div class="slot-actions">
+              <button type="button" class="action-btn detail" data-action="detail" data-ex="${ex.id}">
+                詳細・動き確認
+              </button>
+              <button type="button" class="action-btn swap" data-action="swap" data-idx="${idx}">
+                別の種目へ入替
+              </button>
+            </div>
+
+            <div class="log-grid">
+              <div class="input-box">
+                <label>重量 (kg)</label>
+                <input type="number" step="0.5" inputmode="decimal" id="w-${idx}" value="${last ? last.weight : 20}" />
+              </div>
+              <div class="input-box">
+                <label>回数 (reps)</label>
+                <input type="number" inputmode="numeric" id="r-${idx}" value="${last ? last.reps : 10}" />
+              </div>
+              <div class="input-box">
+                <label>セット数</label>
+                <input type="number" inputmode="numeric" id="s-${idx}" value="${last ? last.sets : 3}" />
+              </div>
+            </div>
+
+            <button type="button" class="save-set-btn" data-action="save" data-idx="${idx}" data-ex="${ex.id}">
+              ${slot.completed ? '✓ 記録済み（上書き更新）' : 'この種目を完了して記録'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-action="detail"]').forEach(btn => {
+        btn.addEventListener('click', () => openDetailModal(btn.dataset.ex));
+      });
+      container.querySelectorAll('[data-action="swap"]').forEach(btn => {
+        btn.addEventListener('click', () => swapSlotExercise(Number(btn.dataset.idx)));
+      });
+      container.querySelectorAll('[data-action="save"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.idx);
+          const exId = btn.dataset.ex;
+          const ex = state.exercises.find(e => e.id === exId);
+          const weight = parseFloat(document.getElementById(`w-${idx}`).value) || 0;
+          const reps = parseInt(document.getElementById(`r-${idx}`).value, 10) || 0;
+          const sets = parseInt(document.getElementById(`s-${idx}`).value, 10) || 1;
+
+          state.logs.push({
+            id: 'log_' + Date.now(),
+            date: getTodayStr(),
+            exerciseId: ex.id,
+            exerciseName: ex.name,
+            weight,
+            reps,
+            sets
+          });
+          state.currentMenu[idx].completed = true;
+          saveState();
+          renderWorkoutMenu();
+          renderHistory();
+          showToast(`${ex.name} を記録しました`);
+        });
+      });
+    }
+
+    function renderMasterList() {
+      document.getElementById('ex-total-count').textContent = state.exercises.length;
+      const list = document.getElementById('master-ex-list');
+      list.innerHTML = state.exercises.map(ex => {
+        const cat = CATEGORY_META[ex.category]?.label || '';
+        return `
+          <div class="list-item" data-ex="${ex.id}" style="cursor:pointer;">
+            <div>
+              <div style="font-size:10px; color:var(--accent); font-weight:700;">${cat}</div>
+              <div style="font-size:13.5px; font-weight:700;">${ex.name}</div>
+              <div style="font-size:11px; color:var(--text-muted);">${getEquipNames(ex.equipments)}</div>
+            </div>
+            <span style="font-size:11px; color:#93c5fd;">詳細 ›</span>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.list-item').forEach(item => {
+        item.addEventListener('click', () => openDetailModal(item.dataset.ex));
+      });
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('history-list');
+      document.getElementById('history-count').textContent = `${state.logs.length}件`;
+      if (state.logs.length === 0) {
+        list.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:16px;">まだ記録がありません</div>`;
+        return;
+      }
+
+      const reversed = [...state.logs].reverse();
+      list.innerHTML = reversed.map(log => `
+        <div class="list-item">
+          <div>
+            <div style="font-size:11px; color:var(--text-muted);">${log.date}</div>
+            <div style="font-size:13.5px; font-weight:700;">${log.exerciseName}</div>
+            <div style="font-size:12px; color:#fde68a; font-weight:700;">${log.weight}kg × ${log.reps}回 × ${log.sets}セット</div>
+          </div>
+          <button type="button" class="mini-btn" style="color:#fca5a5;" data-del-log="${log.id}">削除</button>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-del-log]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.logs = state.logs.filter(l => l.id !== btn.dataset.delLog);
+          saveState();
+          renderHistory();
+          showToast('記録を削除しました');
+        });
+      });
+    }
+
+    // =========================================================
+    // 7. モーダル制御（詳細・編集）
+    // =========================================================
+    let currentDetailExId = null;
+
+    function openDetailModal(exId) {
+      const ex = state.exercises.find(e => e.id === exId);
+      if (!ex) return;
+      currentDetailExId = exId;
+
+      document.getElementById('modal-ex-cat').textContent = `${CATEGORY_META[ex.category]?.label} ｜ ${getEquipNames(ex.equipments)}`;
+      document.getElementById('modal-ex-title').textContent = ex.name;
+      document.getElementById('modal-anim-box').innerHTML = renderExerciseSVG(ex.anim);
+
+      document.getElementById('modal-cues').innerHTML = (ex.cues || []).map(c => `<li>${c}</li>`).join('');
+      document.getElementById('modal-cautions').innerHTML = (ex.cautions || []).map(c => `<li>${c}</li>`).join('');
+
+      document.getElementById('detail-modal').classList.add('open');
+    }
+
+    function openEditModal(exId = null) {
+      const isEdit = Boolean(exId);
+      const ex = isEdit ? state.exercises.find(e => e.id === exId) : null;
+
+      document.getElementById('edit-modal-title').textContent = isEdit ? '種目の編集' : '新規種目の追加';
+      document.getElementById('edit-ex-id').value = isEdit ? ex.id : '';
+      document.getElementById('edit-ex-name').value = isEdit ? ex.name : '';
+      document.getElementById('edit-ex-cat').value = isEdit ? ex.category : 'sub';
+      document.getElementById('edit-ex-type').value = isEdit ? ex.type : 'compound';
+      document.getElementById('edit-ex-anim').value = isEdit ? (ex.anim || 'squat') : 'squat';
+      document.getElementById('edit-ex-cues').value = isEdit ? (ex.cues || []).join('\n') : '';
+      document.getElementById('edit-ex-cautions').value = isEdit ? (ex.cautions || []).join('\n') : '';
+
+      const selectedEq = new Set(isEdit ? ex.equipments : ['db_bench']);
+      const box = document.getElementById('edit-equip-checkboxes');
+      box.innerHTML = EQUIPMENTS.map(eq => `
+        <label class="equip-chip ${selectedEq.has(eq.id) ? 'selected' : ''}" style="font-size:11px;">
+          <input type="checkbox" value="${eq.id}" ${selectedEq.has(eq.id) ? 'checked' : ''} style="display:none;" />
+          <span class="dot"></span>
+          <span>${eq.name}</span>
+        </label>
+      `).join('');
+
+      box.querySelectorAll('label').forEach(lbl => {
+        lbl.addEventListener('click', () => {
+          const cb = lbl.querySelector('input');
+          setTimeout(() => lbl.classList.toggle('selected', cb.checked), 0);
+        });
+      });
+
+      document.getElementById('edit-modal').classList.add('open');
+    }
+
+    // =========================================================
+    // 8. イベント初期化
+    // =========================================================
+    function init() {
+      loadState();
+      updateHeaderStatus();
+
+      // 初期UI同期
+      document.querySelectorAll('#slot-count-seg .seg-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.count) === state.slotCount);
+        btn.addEventListener('click', () => {
+          state.slotCount = Number(btn.dataset.count);
+          document.querySelectorAll('#slot-count-seg .seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          saveState();
+        });
+      });
+
+      const benchToggle = document.getElementById('bench-priority-toggle');
+      benchToggle.checked = state.benchPriority;
+      benchToggle.addEventListener('change', () => {
+        state.benchPriority = benchToggle.checked;
+        saveState();
+      });
+
+      document.getElementById('btn-select-all').addEventListener('click', () => {
+        state.availableEquipments = EQUIPMENTS.map(e => e.id);
+        saveState();
+        renderEquipGrid();
+      });
+
+      document.getElementById('btn-clear-all').addEventListener('click', () => {
+        state.availableEquipments = [];
+        saveState();
+        renderEquipGrid();
+      });
+
+      document.getElementById('btn-generate').addEventListener('click', generateWorkoutMenu);
+
+      // ナビゲーション
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(btn.dataset.view).classList.add('active');
+        });
+      });
+
+      // モーダル閉じる
+      document.getElementById('btn-close-detail').addEventListener('click', () => {
+        document.getElementById('detail-modal').classList.remove('open');
+      });
+      document.getElementById('btn-edit-from-detail').addEventListener('click', () => {
+        document.getElementById('detail-modal').classList.remove('open');
+        openEditModal(currentDetailExId);
+      });
+      document.getElementById('btn-open-add-ex').addEventListener('click', () => openEditModal(null));
+      document.getElementById('btn-close-edit').addEventListener('click', () => {
+        document.getElementById('edit-modal').classList.remove('open');
+      });
+
+      // 種目保存フォーム
+      document.getElementById('ex-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('edit-ex-id').value;
+        const name = document.getElementById('edit-ex-name').value.trim();
+        const category = document.getElementById('edit-ex-cat').value;
+        const type = document.getElementById('edit-ex-type').value;
+        const anim = document.getElementById('edit-ex-anim').value;
+        const cues = document.getElementById('edit-ex-cues').value.split('\n').map(s => s.trim()).filter(Boolean);
+        const cautions = document.getElementById('edit-ex-cautions').value.split('\n').map(s => s.trim()).filter(Boolean);
+        const equipments = Array.from(document.querySelectorAll('#edit-equip-checkboxes input:checked')).map(i => i.value);
+
+        if (equipments.length === 0) {
+          alert('必要器具を1つ以上選択してください');
+          return;
+        }
+
+        if (id) {
+          const idx = state.exercises.findIndex(x => x.id === id);
+          if (idx !== -1) {
+            state.exercises[idx] = { id, name, category, type, equipments, anim, cues, cautions };
+          }
+        } else {
+          state.exercises.push({
+            id: 'custom_' + Date.now(),
+            name, category, type, equipments, anim, cues, cautions
+          });
+        }
+
+        saveState();
+        renderMasterList();
+        renderWorkoutMenu();
+        document.getElementById('edit-modal').classList.remove('open');
+        showToast('種目を保存しました');
+      });
+
+      // JSONバックアップ
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `workout_backup_${getTodayStr()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const imported = JSON.parse(ev.target.result);
+            state = { ...state, ...imported };
+            saveState();
+            renderEquipGrid();
+            renderWorkoutMenu();
+            renderMasterList();
+            renderHistory();
+            showToast('バックアップを復元しました');
+          } catch (err) {
+            alert('JSONファイルの読み込みに失敗しました');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btn-reset-default').addEventListener('click', () => {
+        if (confirm('種目マスタを初期状態（22種目）に戻しますか？（トレーニング履歴は残ります）')) {
+          state.exercises = JSON.parse(JSON.stringify(DEFAULT_EXERCISES));
+          saveState();
+          renderMasterList();
+          renderWorkoutMenu();
+          showToast('初期マスタに戻しました');
+        }
+      });
+
+      renderEquipGrid();
+      renderWorkoutMenu();
+      renderMasterList();
+      renderHistory();
+    }
+
+    init();
+  </script>
+</body>
+</html>

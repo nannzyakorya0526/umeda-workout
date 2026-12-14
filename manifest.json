@@ -1,0 +1,10 @@
+{
+  "name": "全身法トレーナー｜AF梅田中津",
+  "short_name": "梅田中津トレ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
+  "description": "エニタイムフィットネス梅田中津店の混雑状況から全身法メニューを提案・記録するアプリ"
+}
